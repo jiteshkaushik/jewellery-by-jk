@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Picky Vibe — Jewellery That Catches the Light</title>
+<meta name="description" content="Picky Vibe: a scroll-driven 3D jewellery showcase. Concept reconstruction, editable config.">
+<style>
+:root{--bg:#f7ecdc;--ink:#2a1f14;--muted:#6b5a47;--gold:#9a6b1e;--card:rgba(255,250,242,.78);--cream:#fffaf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(2.8rem,8vw,6.2rem)}h2{font-size:clamp(2rem,5vw,3.8rem)}h3{font-size:1.5rem}
+em{font-style:italic;color:var(--gold)}
+a{color:inherit}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px;border-radius:4px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 45%,rgba(255,255,255,.65),transparent 70%)}
+#bg svg{position:absolute;will-change:transform;filter:drop-shadow(0 8px 14px rgba(120,80,20,.25))}
+#stage{position:fixed;inset:0;z-index:1;pointer-events:none}
+#stage canvas{width:100%;height:100%;display:block}
+#fallback{position:fixed;z-index:1;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:26px solid #d9a441;box-shadow:0 20px 50px rgba(120,80,20,.3),inset 0 0 18px rgba(255,255,255,.6);display:none}
+.nofx #fallback{display:block}
+header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 5vw 14px;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.logo{font-family:Georgia,serif;font-size:1.5rem;text-decoration:none;letter-spacing:.06em;font-style:italic}
+.logo b{color:var(--gold);font-weight:400}
+nav{display:flex;gap:28px;align-items:center}
+nav a{text-decoration:none;font-size:.92rem}nav a:hover{text-decoration:underline}
+.bag{border:1px solid var(--ink);border-radius:99px;padding:6px 16px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.burger{display:none;background:none;border:0;font-size:1.6rem;color:var(--ink);cursor:pointer}
+#bar{position:fixed;z-index:30;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#c9922f,#f1d38a)}
+main{position:relative;z-index:5}
+section{min-height:100vh;padding:110px 5vw 80px;display:flex;flex-direction:column;justify-content:center}
+.kicker{text-transform:uppercase;letter-spacing:.2em;font-size:.74rem;color:var(--muted);margin:0 0 16px}
+.hero{align-items:flex-start;min-height:130vh;justify-content:flex-start;padding-top:22vh}
+.hero p{max-width:30ch;font-size:1.15rem;color:var(--muted)}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;padding:13px 26px;border-radius:99px;background:var(--ink);color:var(--cream);text-decoration:none;border:1px solid var(--ink);font:inherit;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.ticker{overflow:hidden;white-space:nowrap;padding:18px 0;background:var(--ink);color:#f1d38a;position:relative;z-index:5}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 30s linear infinite;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
+@keyframes tick{to{transform:translateX(-100%)}}
+.chap{max-width:460px}.chap.r{margin-left:auto}
+.chap ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.chap li,.chip{border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:3px 13px;font-size:.8rem}
+.price{font-family:Georgia,serif;font-size:1.5rem}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+.panel{background:var(--card);backdrop-filter:blur(14px);border-radius:28px;padding:34px;max-width:480px;border:1px solid rgba(201,146,47,.3)}
+.switch{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}
+.switch button{border:1px solid var(--ink);background:transparent;border-radius:99px;padding:8px 16px;cursor:pointer;color:var(--ink);font:inherit;font-size:.9rem}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+form{display:grid;gap:14px;max-width:560px}
+label{font-size:.85rem;color:var(--muted);display:grid;gap:5px}
+input,textarea{font:inherit;padding:12px 14px;border-radius:14px;border:1px solid #c9b48f;background:var(--cream);color:var(--ink)}
+fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--muted)}
+.stars button{background:none;border:0;font-size:1.6rem;cursor:pointer;color:#cdbb97}.stars button[aria-pressed=true]{color:#c9922f}
+.contact-list{display:grid;gap:4px;margin:18px 0 26px;padding:0;list-style:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;margin-top:30px}
+.card{background:var(--card);backdrop-filter:blur(10px);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(201,146,47,.25)}
+.thumb{height:190px;border-radius:18px;display:grid;place-items:center}
+.thumb svg{width:110px;height:110px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}
+.fav{background:none;border:1px solid var(--ink);border-radius:50%;width:40px;height:40px;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+.fav[aria-pressed=true]{background:#d4496b;border-color:#d4496b;color:#fff}
+footer{position:relative;z-index:5;background:var(--ink);color:var(--cream);padding:70px 5vw 40px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+footer h4{margin:0 0 10px;font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;opacity:.7}
+footer a{display:block;text-decoration:none;opacity:.9;padding:2px 0}
+.mark{font-family:Georgia,serif;font-style:italic;font-size:clamp(3rem,12vw,9rem);margin:0 0 30px;color:#f1d38a}
+small{opacity:.7;display:block;margin-top:34px}
+#toast{position:fixed;z-index:40;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+@media (max-width:760px){
+ nav{position:fixed;top:60px;left:0;right:0;flex-direction:column;background:var(--bg);padding:20px;display:none;gap:16px}
+ nav.open{display:flex}.burger{display:block}
+ footer .cols{grid-template-columns:1fr 1fr}
+ .chap.r{margin-left:0}.chap,.panel{max-width:100%}
+ section{padding-top:90px}.hero{padding-top:16vh}
+ .panel,.chap{margin-top:40vh}#contact .panel,#catalog>*{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.ticker span{animation:none;padding-left:0}}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc93"/><stop offset=".5" stop-color="#c9922f"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9fd8e8"/></linearGradient></defs></svg>
+<div id="bg" aria-hidden="true" data-asset="picky-bg-jewels"></div>
+<div id="stage" aria-hidden="true" data-asset="picky-hero-jewel"></div>
+<div id="fallback" aria-hidden="true"></div>
+
+<header>
+ <a class="logo" href="#top" id="brand"></a>
+ <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button>
+ <nav id="nav" aria-label="Primary"></nav>
+</header>
+
+<main id="top">
+ <section class="hero" aria-labelledby="h-hero">
+  <p class="kicker" id="hero-kicker"></p>
+  <h1 id="h-hero"></h1>
+  <p id="hero-sub"></p>
+  <div class="btns"><a class="btn" id="cta1" href="#atelier"></a><a class="btn alt" id="cta2" href="#collection"></a></div>
+ </section>
+ <div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
+
+ <section id="collection" aria-labelledby="h-fruit" data-chapter="1">
+  <div class="chap r reveal">
+   <p class="kicker" id="fruit-kicker"></p>
+   <h2 id="h-fruit"></h2>
+   <ul id="fruit-tags" aria-label="Highlights"></ul>
+   <p class="kicker" id="fruit-badge"></p>
+   <h3 id="fruit-name"></h3>
+   <p id="fruit-desc"></p>
+   <p><span class="price" id="fruit-price"></span></p>
+   <button class="btn" id="fruit-add"></button>
+  </div>
+ </section>
+
+ <section id="atelier" aria-labelledby="h-atelier" data-chapter="2">
+  <div class="panel reveal">
+   <p class="kicker" id="atelier-kicker"></p>
+   <h2 id="h-atelier"></h2>
+   <p id="atelier-sub"></p>
+   <div class="switch" role="group" aria-label="Choose a piece" id="switch"></div>
+   <p class="kicker" id="at-cat"></p>
+   <h3 id="at-name"></h3>
+   <p id="at-desc"></p>
+   <p><span class="price" id="at-price"></span></p>
+   <button class="btn" id="at-add"></button>
+  </div>
+ </section>
+
+ <section id="contact" aria-labelledby="h-contact" data-chapter="3">
+  <div class="panel reveal" style="max-width:640px;margin-left:auto">
+   <p class="kicker" id="contact-kicker"></p>
+   <h2 id="h-contact"></h2>
+   <p id="contact-sub"></p>
+   <ul class="contact-list" id="contact-list"></ul>
+   <form id="form" novalidate>
+    <label>Your name<input name="n" autocomplete="name" required></label>
+    <label>Email address<input name="e" type="email" autocomplete="email" required></label>
+    <fieldset class="stars"><legend>How's the sparkle?</legend><span id="stars"></span></fieldset>
+    <label>Your message<textarea name="m" rows="4" required></textarea></label>
+    <button class="btn" type="submit">Send it our way</button>
+    <p id="form-msg" role="status" style="margin:0"></p>
+   </form>
+  </div>
+ </section>
+
+ <section id="catalog" aria-labelledby="h-cat" data-chapter="4">
+  <p class="kicker" id="cat-kicker"></p>
+  <h2 id="h-cat"></h2>
+  <p id="cat-sub" style="max-width:52ch"></p>
+  <div class="grid" id="grid"></div>
+ </section>
+</main>
+
+<footer>
+ <p class="mark" id="f-mark"></p>
+ <div class="cols" id="f-cols"></div>
+ <small id="f-legal"></small>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== CENTRAL EDITABLE CONFIG — copy, products (placeholders), colors, asset names ===== */
+const CONFIG={
+ brand:"Picky Vibe", site:"pickyvibe.com",
+ nav:[["Shop","#collection"],["The Atelier","#atelier"],["Catalog","#catalog"],["Contact","#contact"]],
+ hero:{kicker:"Picky Vibe · Fine jewellery",title:"Jewellery that catches the light.",sub:"Hand-finished gold, brilliant stones and pearls — picked with care, worn with attitude.",cta1:"Explore the collection",cta2:"Shop bestsellers"},
+ ticker:["Gold","Diamonds","Pearls","Rose Gold","Sapphire","Emerald","Handcrafted"],
+ fruit:{kicker:"Picky Vibe — The Signature, 02",title:"Cut to <em>catch the light.</em>",tags:["18K look","Brilliant cut","Handfinished","Gift-ready"],badge:"Bestseller",productId:"ring"},
+ atelier:{kicker:"The Atelier — 03",title:"Turn it. Admire it. <em>Then make it yours.</em>",sub:"Every piece rendered in real time. Choose one and drag to rotate — the room shifts to the colour of the stone."},
+ contact:{kicker:"Say hello — 04",title:"Tell us what you're <em>looking for.</em>",sub:"Custom designs, gifting, or questions about a piece — send a note and the Picky Vibe team will reply.",list:[["Website","pickyvibe.com"],["Email","hello@pickyvibe.com"],["Social","@pickyvibe"]]},
+ catalog:{kicker:"The Catalog — 05",title:"The whole collection, <em>shoppable.</em>",sub:"Every Picky Vibe piece in one place. Save your favourites, then add them to your bag."},
+ /* PLACEHOLDER products — replace names, prices (INR) and descriptions */
+ products:[
+  {id:"ring",type:"ring",asset:"picky-chapter-product-01",catalogAsset:"picky-catalog-01",name:"Aurora Solitaire Ring",tag:"Bestseller",desc:"A brilliant-cut centre stone on a polished gold band. Made to be noticed.",price:"₹18,500",tint:"#fbe3b4",stone:"#bfe9ff"},
+  {id:"pendant",type:"pendant",asset:"picky-chapter-product-02",catalogAsset:"picky-catalog-02",name:"Celeste Drop Pendant",tag:"New in",desc:"A teardrop gem on a fine gold chain that rests softly at the collarbone.",price:"₹12,900",tint:"#f9d3da",stone:"#ff9db5"},
+  {id:"earrings",type:"earrings",asset:"picky-chapter-product-03",catalogAsset:"picky-catalog-03",name:"Luna Pearl Drops",tag:"Everyday luxe",desc:"Lustrous pearl drops with gold caps — light, elegant and easy to style.",price:"₹8,400",tint:"#e7ddf6",stone:"#f6f1ea"},
+  {id:"bracelet",type:"bracelet",asset:"picky-chapter-product-04",catalogAsset:"picky-catalog-04",name:"Eterna Tennis Bracelet",tag:"Gifting",desc:"A continuous line of sparkling stones set in gold. A forever gift.",price:"₹24,000",tint:"#cdeaf0",stone:"#9fe3d3"}
+ ],
+ addLabel:"Add to bag",
+ /* background per chapter: hero, collection, atelier, contact, catalog */
+ chapters:["#f7ecdc","#f9dcd8","#e8dff5","#d9ecee","#fbf1de"],
+ footer:{cols:[["Shop",["Rings","Necklaces","Earrings"]],["About",["Our craft","Sustainability","Journal"]],["Care",["Shipping","Returns","Contact"]]],legal:"© 2026 Picky Vibe · pickyvibe.com — Concept demo; products and prices are placeholders."}
+};
+
+const $=s=>document.querySelector(s),P=CONFIG.products,bag={n:0},toast=$("#toast");
+const say=t=>{toast.textContent=t;toast.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove("on"),1800)};
+const addBag=n=>{bag.n++;$("#bagbtn").textContent="◠ Bag "+bag.n;$("#bagbtn").setAttribute("aria-label","Bag, "+bag.n+" items");say(n+" added to bag")};
+$("#brand").innerHTML="Picky <b>Vibe</b>";$("#brand").setAttribute("aria-label",CONFIG.brand+" home");
+$("#nav").innerHTML=CONFIG.nav.map(n=>`<a href="${n[1]}">${n[0]}</a>`).join("")+`<button class="bag" id="bagbtn" aria-label="Bag, 0 items">◠ Bag 0</button>`;
+const H=CONFIG.hero;$("#hero-kicker").textContent=H.kicker;$("#h-hero").textContent=H.title;$("#hero-sub").textContent=H.sub;$("#cta1").textContent=H.cta1;$("#cta2").textContent=H.cta2;
+const tk=CONFIG.ticker.join(" ✦ ")+" ✦ ";$("#ticker").textContent=tk+tk;
+const F=CONFIG.fruit,fp=P.find(p=>p.id===F.productId);
+$("#fruit-kicker").textContent=F.kicker;$("#h-fruit").innerHTML=F.title;$("#fruit-tags").innerHTML=F.tags.map(t=>`<li>${t}</li>`).join("");
+$("#fruit-badge").textContent=F.badge;$("#fruit-name").textContent=fp.name;$("#fruit-desc").textContent=fp.desc;$("#fruit-price").textContent=fp.price;
+$("#fruit-add").textContent=CONFIG.addLabel;$("#fruit-add").onclick=()=>addBag(fp.name);
+const A=CONFIG.atelier;$("#atelier-kicker").textContent=A.kicker;$("#h-atelier").innerHTML=A.title;$("#atelier-sub").textContent=A.sub;
+$("#switch").innerHTML=P.map((p,i)=>`<button type="button" aria-pressed="${i==0}" data-i="${i}">${p.name.split(" ").slice(0,2).join(" ")}</button>`).join("");
+$("#at-add").textContent=CONFIG.addLabel;
+let cur=0;
+function showProduct(i){cur=i;const p=P[i];
+ document.querySelectorAll("#switch button").forEach((b,j)=>b.setAttribute("aria-pressed",j==i));
+ $("#at-cat").textContent=p.tag;$("#at-name").textContent=p.name;$("#at-desc").textContent=p.desc;$("#at-price").textContent=p.price;
+ if(window.gemMat)gemMat.color.set(p.stone)}
+$("#switch").onclick=e=>{const b=e.target.closest("button");if(b)showProduct(+b.dataset.i)};
+$("#at-add").onclick=()=>addBag(P[cur].name);
+const C=CONFIG.contact;$("#contact-kicker").textContent=C.kicker;$("#h-contact").innerHTML=C.title;$("#contact-sub").textContent=C.sub;
+$("#contact-list").innerHTML=C.list.map(l=>`<li><strong>${l[0]}</strong> ${l[1]}</li>`).join("");
+let rate=0;$("#stars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} star${n>1?"s":""}" aria-pressed="false" data-n="${n}">★</button>`).join("");
+$("#stars").onclick=e=>{const b=e.target.closest("button");if(!b)return;rate=+b.dataset.n;document.querySelectorAll("#stars button").forEach((x,i)=>x.setAttribute("aria-pressed",i<rate))};
+$("#form").onsubmit=e=>{e.preventDefault();const f=e.target,m=$("#form-msg");
+ if(!f.n.value||!/\S+@\S+\.\S+/.test(f.e.value)||!f.m.value){m.textContent="Please add your name, a valid email and a message.";return}
+ m.textContent="Thank you — this demo form doesn't send anything yet.";f.reset();document.querySelectorAll("#stars button").forEach(x=>x.setAttribute("aria-pressed","false"))};
+const K=CONFIG.catalog;$("#cat-kicker").textContent=K.kicker;$("#h-cat").innerHTML=K.title;$("#cat-sub").textContent=K.sub;
+const ICON={
+ ring:`<circle cx="50" cy="62" r="24" fill="none" stroke="url(#gd)" stroke-width="9"/><polygon points="38,30 62,30 68,20 50,8 32,20" fill="url(#gm)" stroke="#6aa" stroke-width="1.5"/>`,
+ pendant:`<path d="M14 10 Q50 90 86 10" fill="none" stroke="url(#gd)" stroke-width="3"/><path d="M50 56 C32 70 36 92 50 94 C64 92 68 70 50 56Z" fill="url(#gm)" stroke="#a66" stroke-width="1.5"/>`,
+ earrings:`<g stroke="url(#gd)" stroke-width="3" fill="none"><path d="M30 10 v14"/><path d="M70 10 v14"/></g><circle cx="30" cy="42" r="14" fill="#fff" stroke="#cbbfa8"/><circle cx="70" cy="42" r="14" fill="#fff" stroke="#cbbfa8"/>`,
+ bracelet:`<ellipse cx="50" cy="52" rx="38" ry="22" fill="none" stroke="url(#gd)" stroke-width="6"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${50+38*Math.cos(i*.9+.2)}" cy="${52+22*Math.sin(i*.9+.2)}" r="5" fill="url(#gm)"/>`).join("")}`};
+$("#grid").innerHTML=P.map((p,i)=>`<article class="card" data-asset="${p.catalogAsset}"><div class="thumb" style="background:${p.tint}" role="img" aria-label="${p.name} illustration"><svg viewBox="0 0 100 100" aria-hidden="true">${ICON[p.type]}</svg></div><span class="chip" style="align-self:flex-start">${p.tag}</span><h3>${p.name}</h3><p style="margin:0">${p.desc}</p><div class="row"><span class="price">${p.price}</span><span><button class="fav" aria-pressed="false" aria-label="Favorite ${p.name}" data-i="${i}">♡</button> <button class="btn" data-add="${i}">${CONFIG.addLabel}</button></span></div></article>`).join("");
+$("#grid").onclick=e=>{const f=e.target.closest(".fav"),a=e.target.closest("[data-add]");
+ if(f){const on=f.getAttribute("aria-pressed")!=="true";f.setAttribute("aria-pressed",on);f.textContent=on?"♥":"♡"}
+ if(a)addBag(P[+a.dataset.add].name)};
+$("#f-mark").textContent=CONFIG.brand;
+$("#f-cols").innerHTML=`<div><h4>${CONFIG.site}</h4></div>`+CONFIG.footer.cols.map(c=>`<div><h4>${c[0]}</h4>${c[1].map(l=>`<a href="${l=="Contact"?"#contact":"#catalog"}">${l}</a>`).join("")}</div>`).join("");
+$("#f-legal").textContent=CONFIG.footer.legal;
+const burger=document.querySelector(".burger"),nav=$("#nav");
+burger.onclick=()=>{const o=nav.classList.toggle("open");burger.setAttribute("aria-expanded",o)};
+nav.onclick=e=>{if(e.target.tagName==="A"){nav.classList.remove("open");burger.setAttribute("aria-expanded","false")}};
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.2});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* ===== scroll-drifting jewellery background (inline SVG, no remote images) ===== */
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const SH={
+ spark:`<path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5Z" fill="url(#gd)"/>`,
+ gem:`<polygon points="6,4 18,4 24,10 12,24 0,10" fill="url(#gm)" stroke="#7fb6c9" stroke-width=".7"/><polyline points="0,10 24,10 12,4 6,4 12,24 18,4" fill="none" stroke="#7fb6c9" stroke-width=".5"/>`,
+ ring:`<circle cx="12" cy="15" r="8" fill="none" stroke="url(#gd)" stroke-width="3"/><polygon points="9,6 15,6 17,3 12,0 7,3" fill="url(#gm)" stroke="#7fb6c9" stroke-width=".5"/>`,
+ pearl:`<circle cx="12" cy="12" r="10" fill="#fffaf0" stroke="#d9cbb0"/><circle cx="8.5" cy="8.5" r="3" fill="#fff"/>`};
+const bgItems=[["spark",8,12,34,.25,.3],["gem",82,20,58,.45,-.05],["ring",20,60,90,.3,.1],["pearl",70,75,44,.55,0],["spark",50,35,26,.15,.5],["gem",12,88,46,.5,.08],["ring",88,52,70,.2,-.1],["spark",92,90,30,.35,.4],["pearl",40,10,36,.4,0],["gem",58,92,64,.25,-.07],["spark",30,40,22,.6,.3]];
+const bgEls=bgItems.map(it=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width",it[3]);s.setAttribute("height",it[3]);s.innerHTML=SH[it[0]];s.style.left=it[1]+"%";$("#bg").appendChild(s);return s});
+function bgUpdate(y){const vh=innerHeight,span=vh+160;bgItems.forEach((it,i)=>{const base=it[2]/100*vh;let py=((base-y*it[4])%span+span)%span-80;bgEls[i].style.transform=`translate3d(0,${py}px,0) rotate(${y*it[5]}deg)`})}
+
+/* ===== 3D jewellery ===== */
+let renderer,scene,camera,rig,models={},scales={},vis=true,drag=0,dragging=false,lx=0;
+function webgl(){try{const c=document.createElement("canvas");return !!(window.WebGLRenderingContext&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){return false}}
+if(!window.THREE||!webgl()){document.body.classList.add("nofx")}
+else{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+ $("#stage").appendChild(renderer.domElement);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(32,1,.1,60);
+ const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d");
+ const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,"#fffaf0");gr.addColorStop(.5,"#e8cf9c");gr.addColorStop(1,"#5a4126");g.fillStyle=gr;g.fillRect(0,0,512,256);
+ g.fillStyle="#fff";g.fillRect(40,40,80,160);g.fillRect(300,30,120,170);g.fillRect(450,60,30,120);g.fillStyle="#3a2a18";g.fillRect(190,50,50,140);
+ const env=new THREE.CanvasTexture(c);env.mapping=THREE.EquirectangularReflectionMapping;scene.environment=env;
+ const gold=new THREE.MeshStandardMaterial({color:0xe0a93e,metalness:1,roughness:.16,envMap:env,envMapIntensity:1.3});
+ window.gemMat=new THREE.MeshStandardMaterial({color:P[0].stone,metalness:.1,roughness:.02,envMap:env,envMapIntensity:2,flatShading:true});
+ const pearl=new THREE.MeshStandardMaterial({color:0xfff6ea,metalness:.3,roughness:.22,envMap:env,envMapIntensity:1});
+ const M=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);return m};
+ const T=(R,r,mat)=>new THREE.Mesh(new THREE.TorusGeometry(R,r,24,120),mat);
+ /* ring */
+ let m=new THREE.Group();m.add(T(1,.17,gold));
+ m.add(M(new THREE.CylinderGeometry(.5,.32,.3,8),gemMat,0,1.35,0));m.add(M(new THREE.ConeGeometry(.32,.5,8),gemMat,0,1.0,0));m.children[2].rotation.x=Math.PI;
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;m.add(M(new THREE.CylinderGeometry(.04,.04,.5,8),gold,Math.cos(a)*.38,1.18,Math.sin(a)*.38))}
+ m.position.y=-.4;models.ring=m;
+ /* pendant */
+ m=new THREE.Group();const ch=T(1.5,.025,gold);ch.scale.y=1.2;ch.position.y=.9;m.add(ch);
+ m.add(M(new THREE.TorusGeometry(.12,.03,12,32),gold,0,-.95,0));
+ const dr=M(new THREE.SphereGeometry(.5,32,32),gemMat,0,-1.5,0);dr.scale.set(.9,1.3,.5);m.add(dr);
+ const bz=T(.46,.05,gold);bz.scale.set(.95,1.4,1);bz.position.y=-1.5;m.add(bz);models.pendant=m;
+ /* earrings */
+ m=new THREE.Group();[-1,1].forEach(s=>{m.add(M(new THREE.SphereGeometry(.16,24,24),gold,s*.9,.9,0));m.add(M(new THREE.TorusGeometry(.18,.025,12,32),gold,s*.9,.55,0));m.add(M(new THREE.CylinderGeometry(.14,.1,.2,24),gold,s*.9,.22,0));m.add(M(new THREE.SphereGeometry(.42,40,40),pearl,s*.9,-.28,0))});models.earrings=m;
+ /* bracelet */
+ m=new THREE.Group();m.add(T(1.4,.07,gold));for(let i=0;i<24;i++){const a=i/24*Math.PI*2,s=M(new THREE.OctahedronGeometry(.13),gemMat,Math.cos(a)*1.4,Math.sin(a)*1.4,0);s.rotation.z=a;m.add(s)}
+ m.rotation.x=.9;m.scale.setScalar(.01);models.bracelet=m;
+ rig=new THREE.Group();Object.keys(models).forEach(k=>{models[k].userData.base=k=="bracelet"?1:1;scales[k]=0;models[k].scale.setScalar(.001);rig.add(models[k])});scene.add(rig);
+ scene.add(new THREE.AmbientLight(0xffffff,.55));const d=new THREE.DirectionalLight(0xffffff,1.1);d.position.set(3,4,5);scene.add(d);
+ const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+ resize();addEventListener("resize",resize);
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(document.body);
+ document.addEventListener("visibilitychange",()=>vis=!document.hidden);
+ addEventListener("pointerdown",e=>{if(e.target.closest("#atelier")&&!e.target.closest("button,a,input,textarea")){dragging=true;lx=e.clientX}});
+ addEventListener("pointermove",e=>{if(dragging){drag+=(e.clientX-lx)*.01;lx=e.clientX}});
+ addEventListener("pointerup",()=>dragging=false);
+}
+showProduct(0);
+
+/* ===== scroll-driven loop ===== */
+const sects=[...document.querySelectorAll("[data-chapter]")];
+const mix=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),t);
+let smooth=0;const t0=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ const vh=innerHeight,max=document.documentElement.scrollHeight-vh,prog=max>0?scrollY/max:0;
+ smooth+=(prog-smooth)*(reduce?1:.08);
+ $("#bar").style.width=(prog*100)+"%";
+ if(!reduce)bgUpdate(scrollY);else if(!frame.once){bgUpdate(0);frame.once=1}
+ const y=scrollY+vh*.5,stops=[0,...sects.map(s=>s.offsetTop)];
+ let i=0;while(i<stops.length-1&&y>stops[i+1])i++;
+ const a=stops[i],b=stops[i+1]??a+vh,t=Math.min(1,Math.max(0,(y-a)/(b-a)));
+ const ch=CONFIG.chapters,col=(window.THREE?mix(ch[i],ch[Math.min(i+1,ch.length-1)],Math.min(1,t*1.6)):null);
+ if(col)document.documentElement.style.setProperty("--bg","#"+col.getHexString());
+ if(!renderer||!vis)return;
+ const T=(now-t0)/1000,hero=Math.min(1,scrollY/(vh*.9)),narrow=innerWidth<760;
+ const active=i==0?"ring":i==1?"ring":i==2?P[cur].type:i==3?"pendant":"earrings";
+ Object.keys(models).forEach(k=>{const target=k==active?(k=="bracelet"?1:1):0;scales[k]+=(target-scales[k])*.09;const s=Math.max(.001,scales[k]*(narrow?.85:1.15));models[k].scale.setScalar(s);models[k].visible=scales[k]>.02});
+ camera.position.set(0,0,(narrow?15:12)-hero*(narrow?5:4.2)+(i>=3?3:0));
+ const tx=narrow?0:(i==1?-2.8:i==2?0:i==3?-2.8:i>=4?3:0);
+ rig.position.x+=(tx-rig.position.x)*.06;
+ rig.position.y=reduce?0:Math.sin(T*1.2)*.16;
+ rig.rotation.y=smooth*Math.PI*5+(reduce?0:T*.3)+drag;
+ rig.rotation.z=Math.sin(smooth*6)*.1;
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
