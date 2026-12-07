@@ -1,1 +1,1 @@
-# jewellery-by-jk
+# jewellery
